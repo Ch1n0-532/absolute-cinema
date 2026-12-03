@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Películas - Absolute Cinema</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script src="javascript/app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+</head>
+<body class="bg-dark text-white" x-data="cinemaApp">
+    
+    <nav class="navbar navbar-expand-lg bg-dark navbar-dark border-bottom border-secondary" x-data="navSesion">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-warning" href="index.html">Absolute Cinema</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="catalogo.html">Catálogo</a></li>
+                    <li class="nav-item"><a class="nav-link" href="resenas.html">Mis Reseñas</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <template x-if="!logueado">
+                        <li class="nav-item"><a class="nav-link" href="login.html">Iniciar Sesión</a></li>
+                    </template>
+                    <template x-if="!logueado">
+                        <li class="nav-item"><a class="btn btn-sm btn-warning fw-bold" href="registro.html">Crear Cuenta</a></li>
+                    </template>
+                    <template x-if="logueado">
+                        <li class="nav-item"><span class="nav-link text-warning" x-text="'Hola, ' + usuario"></span></li>
+                    </template>
+                    <template x-if="logueado">
+                        <li class="nav-item"><button class="btn btn-sm btn-outline-danger" @click="salir()">Cerrar Sesión</button></li>
+                    </template>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h2>Catálogo completo de películas</h2>
+
+            <button @click="mostrarAyuda = !mostrarAyuda" class="btn btn-outline-info btn-sm">
+                <span x-text="mostrarAyuda ? 'Ocultar Ayuda' : '¿Cómo buscar?'"></span>
+            </button>
+        </div>
+
+
+        <div x-show="mostrarAyuda" x-cloak class="alert alert-info bg-dark text-info border-info mb-4">
+            <strong>Instrucciones:</strong> Escribe el nombre de la película o el director en el buscador. La lista se actualizará automáticamente sin recargar la página.
+        </div>
+
+
+        <div class="mb-4"> 
+            <input type="text" x-model="busqueda" class="form-control form-control-lg bg-secondary text-white placeholder-glow" placeholder="Buscar película por título o director...">
+        </div>
+
+
+        <div x-show="cargando" class="text-center my-5">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p class="mt-2">Cargando catálogo desde JSON...</p>
+        </div>
+
+
+        <div x-show="errorCarga" x-cloak class="alert alert-danger" role="alert">
+            <strong>Error:</strong> No se pudo obtener la información de las películas. Verifique que el archivo JSON esté publicado en la ruta correcta.
+        </div>
+
+
+        <div x-show="!cargando && !errorCarga && peliculasFiltradas.length === 0" x-cloak class="alert alert-warning text-center">
+            No se encontraron películas que coincidan con "<strong><span x-text="busqueda"></span></strong>".
+        </div>
+
+
+        <div class="row g-4" x-show="!cargando && !errorCarga">
+            <template x-for="pelicula in peliculasFiltradas" :key="pelicula.id">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <div class="card bg-dark text-white border-secondary h-100">
+                        <img :src="pelicula.imagen" class="card-img-top" :alt="pelicula.titulo">
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="card-title text-warning" x-text="pelicula.titulo"></h5>
+                                <p class="card-text text-muted small" x-text="'Director: ' + pelicula.director + ' (' + pelicula.anio + ')'"></p>
+                                <p class="card-text" x-text="pelicula.descripcion"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

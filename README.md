@@ -1,35 +1,50 @@
-# Absolute Cinema - Tarea 2 (Sitio Dinámico)
+# Absolute Cinema - Tarea 3
 
-**Estudiante:** Jairo Llanquileo
-**Proyecto:** Absolute Cinema (Plataforma social de películas)  
-**URL Pública AWS:** http://3.219.68.241  
-**URL JSON:** http://3.219.68.241/data/peliculas.json  
+Aplicación web de catálogo y reseñas de películas con autenticación de usuarios mediante JWT y persistencia en MongoDB, desplegada en AWS EC2.
 
-## Descripción
-Versión interactiva del frontend de Absolute Cinema. Permite explorar un catálogo de películas cargado dinámicamente desde un archivo JSON, realizar búsquedas en tiempo real y enviar reseñas con validación, sin necesidad de recargar la página.
+## Tecnologías utilizadas
 
-## Tecnologías Utilizadas e Integración de Alpine.js
-- **HTML5, CSS3 y Bootstrap 5**
-- **Alpine.js v3** : Utilizado para la reactividad, manejo de estado (`cinemaApp`), vinculación de inputs (`x-model`), renderizado de listas dinámicas (`x-for`), visibilidad condicional (`x-show`) y consumo asíncrono con `fetch()`.
+* **Frontend:** HTML5, CSS3, Bootstrap 5, Alpine.js
+* **Backend:** Node.js, Express
+* **Base de datos:** MongoDB (base de datos `absolute_cinema`, colecciones `usuarios` y `resenas`)
+* **Seguridad:** `bcrypt` (hash de contraseñas), `jsonwebtoken` (autenticación JWT), `dotenv` (variables de entorno)
+* **Servidor / Despliegue:** AWS EC2 (Ubuntu), Nginx (reverse proxy en `/api/`), PM2 (proceso `api-cinema`)
 
-## Estructura de Archivos
-- `index.html`: Portada principal y películas en tendencia.
-- `catalogo.html`: Vista de catálogo interactivo con buscador reactivo.
-- `registro.html`: Formulario para añadir reseñas con validación.
-- `css/style.css`: Estilos personalizados para diseño responsivo.
-- `javascript/app.js`: Lógica central de Alpine.js.
-- `data/peliculas.json`: Base de datos estática en formato JSON.
+## Estructura del proyecto
 
-## Flujo de Datos y Búsqueda
-1. Al cargar la vista de catálogo, `init()` ejecuta un `fetch()` asincrónico a `./data/peliculas.json`.
-2. Los datos se almacenan en el arreglo `peliculas`.
-3. El getter `peliculasFiltradas` filtra los registros en memoria comparando `busqueda` en minúsculas con los títulos y directores.
+* `frontend/`: Archivos estáticos servidos por Nginx (`index.html`, `catalogo.html`, `login.html`, `registro.html`, `resenas.html`, `css/`, `data/`, `img/`, `javascript/app.js`).
+* `backend/`: API REST en Express (`server.js`, `package.json`, `package-lock.json`, `.env.example`).
 
-## Instrucciones de Prueba
-- **Búsqueda:** Escriba en el buscador (ej. "Spiderman" o "Miyazaki"). La lista se filtra instantáneamente.
-- **Sección Oculta:** Presione el botón "¿Cómo buscar?" para alternar la visibilidad de las instrucciones con `x-show`.
-- **Formulario:** Intente enviar el formulario de reseña vacío para ver el mensaje de error, luego complételo para ver la confirmación.
-- **Estado de Error:** Para probar la alerta de error de carga, cambie temporalmente la ruta del JSON en `app.js` a una ruta inexistente.
+## Variables de entorno (`backend/.env`)
 
-## Limitaciones Conocidas
-- Los datos modificados o reseñas enviadas se almacenan únicamente en el estado local de Alpine.js y se pierden al recargar la página.
+Configurar basándose en `backend/.env.example`:
+* `PORT=3000`
+* `MONGODB_URI=mongodb://127.0.0.1:27017`
+* `DB_NAME=absolute_cinema`
+* `JWT_SECRET=<clave_secreta>`
+* `JWT_EXPIRES_IN=2h`
+
+## Endpoints de la API
+
+**Públicos:**
+* `POST /api/registro` — Crea una cuenta (`usuario` mín. 3 caracteres, `clave` mín. 8 caracteres).
+* `POST /api/login` — Inicia sesión y devuelve el token JWT.
+
+**Protegidos (requieren header `Authorization: Bearer <token>`):**
+* `GET /api/perfil` — Datos del usuario autenticado.
+* `GET /api/resenas` — Lista solo las reseñas del usuario autenticado.
+* `POST /api/resenas` — Guarda una nueva reseña vinculada al usuario.
+* `DELETE /api/resenas/:id` — Elimina una reseña propia.
+
+## Despliegue y ejecución en servidor
+
+```bash
+# Levantar API con PM2
+cd ~/api
+npm install
+pm2 start server.js --name api-cinema
+pm2 save
+
+# Verificar servicios
+sudo systemctl status mongod
+pm2 status
